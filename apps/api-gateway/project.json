@@ -1,0 +1,30 @@
+{
+  "name": "api-gateway",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/api-gateway/src",
+  "tags": ["type:app", "scope:backend"],
+  "implicitDependencies": ["@mdms/shared", "@mdms/db"],
+  "targets": {
+    "build": {
+      "command": "nest build api-gateway",
+      "outputs": ["{workspaceRoot}/dist/apps/api-gateway"]
+    },
+    "dev": {
+      "continuous": true,
+      "command": "nest start api-gateway --watch"
+    },
+    "start": {
+      "continuous": true,
+      "command": "nest start api-gateway"
+    },
+    "start:debug": {
+      "continuous": true,
+      "command": "nest start api-gateway --debug --watch"
+    },
+    "start:prod": {
+      "command": "node dist/apps/api-gateway/main",
+      "dependsOn": ["build"]
+    }
+  }
+}

@@ -8,6 +8,12 @@
     "build": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit && vite build",
     "preview": "vite preview --port 5174"
   },
+  "nx": {
+    "tags": [
+      "type:app",
+      "scope:frontend"
+    ]
+  },
   "dependencies": {
     "react": "^19.2.7",
     "react-dom": "^19.2.7"

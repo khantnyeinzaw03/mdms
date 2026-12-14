@@ -9,9 +9,16 @@
     "lint": "oxlint",
     "preview": "vite preview"
   },
+  "nx": {
+    "tags": [
+      "type:app",
+      "scope:frontend"
+    ]
+  },
   "dependencies": {
     "react": "^19.2.7",
-    "react-dom": "^19.2.7"
+    "react-dom": "^19.2.7",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@types/node": "^24.13.2",

@@ -1,0 +1,22 @@
+{
+  "name": "ingestion-service",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/ingestion-service/src",
+  "tags": ["type:app", "scope:backend", "type:worker"],
+  "implicitDependencies": ["@mdms/shared", "@mdms/db"],
+  "targets": {
+    "build": {
+      "command": "nest build ingestion-service",
+      "outputs": ["{workspaceRoot}/dist/apps/ingestion-service"]
+    },
+    "dev": {
+      "continuous": true,
+      "command": "nest start ingestion-service --watch"
+    },
+    "start": {
+      "continuous": true,
+      "command": "nest start ingestion-service"
+    }
+  }
+}

@@ -8,3 +8,4 @@ allowBuilds:
   bcrypt: true
   es5-ext: true
   esbuild: true
+  nx: true

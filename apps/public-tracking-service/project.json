@@ -1,0 +1,22 @@
+{
+  "name": "public-tracking-service",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/public-tracking-service/src",
+  "tags": ["type:app", "scope:backend", "type:worker"],
+  "implicitDependencies": ["@mdms/shared", "@mdms/db"],
+  "targets": {
+    "build": {
+      "command": "nest build public-tracking-service",
+      "outputs": ["{workspaceRoot}/dist/apps/public-tracking-service"]
+    },
+    "dev": {
+      "continuous": true,
+      "command": "nest start public-tracking-service --watch"
+    },
+    "start": {
+      "continuous": true,
+      "command": "nest start public-tracking-service"
+    }
+  }
+}
