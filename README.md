@@ -83,3 +83,68 @@ pnpm dev:public   # http://localhost:5174
 | `packages/db`                    | Drizzle schema + client (`@mdms/db`)                 |
 
 See `REQUIREMENTS.md` for product requirements.
+
+## Deploy (backend)
+
+Demo deployment: GitHub Actions builds the backend with Nx, pushes one image to GHCR, and deploys it to a single EC2 instance via Docker Compose behind Nginx. Frontends are not deployed yet.
+
+### One-time host setup
+
+On the EC2 instance (with Docker + Compose plugin, Nginx, and git installed):
+
+```bash
+sudo mkdir -p /opt/mdms && sudo chown "$USER":"$USER" /opt/mdms
+git clone https://github.com/khantnyeinzaw03/mdms.git /opt/mdms
+cd /opt/mdms
+cp .env.production.example .env
+# edit .env: set JWT_SECRET and POSTGRES_PASSWORD (update DATABASE_URL to match)
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo cp deploy/nginx/mdms.conf /etc/nginx/conf.d/default.conf
+sudo nginx -t && sudo systemctl reload nginx
+docker login ghcr.io -u <github-user>   # PAT with read:packages
+```
+
+### Security group
+
+Inbound: `22` from your admin IP only, `80` from anywhere. Nothing else — workers (`3001–3004`), Postgres (`5432`), and the gateway (`3000`) are not exposed; the gateway is published on `127.0.0.1:3000` only.
+
+### GitHub secrets
+
+Set these as Actions secrets in the repository:
+
+- `EC2_HOST` — instance public IP or DNS
+- `EC2_USER` — SSH user (e.g. `ubuntu` or `ec2-user`)
+- `EC2_SSH_KEY` — private key of a dedicated deploy keypair whose public key is in `~/.ssh/authorized_keys` on the box
+
+### Deploy flow
+
+Push to `main` (or run the **Deploy backend** workflow manually). Actions builds with Nx, pushes `ghcr.io/khantnyeinzaw03/mdms-backend:<sha>` and `:latest`, then over SSH runs `git pull`, `docker compose -f docker-compose.prod.yml pull`, the one-off `migrate` service, and `docker compose -f docker-compose.prod.yml up -d`.
+
+### Rollback
+
+Rollback reverts application code only — Drizzle migrations are forward-only and are not rolled back.
+
+Pin the previous SHA in `/opt/mdms/.env`:
+
+```
+IMAGE=ghcr.io/khantnyeinzaw03/mdms-backend:<previous-sha>
+```
+
+then:
+
+```bash
+cd /opt/mdms
+docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d
+```
+
+Remove (or comment out) the `IMAGE=` line once you are back on a good release — otherwise later deploys keep running the pinned image.
+
+### Health check from outside
+
+```bash
+curl http://<ec2-ip>/api/health/ingestion
+```
+
+### Cost note
+
+t3.small (~$15/mo) + EBS + public IPv4 ≈ $19–20/mo against the AWS credit. Stop the instance when not demoing.

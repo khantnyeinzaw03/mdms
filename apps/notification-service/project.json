@@ -1,0 +1,22 @@
+{
+  "name": "notification-service",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/notification-service/src",
+  "tags": ["type:app", "scope:backend", "type:worker"],
+  "implicitDependencies": ["@mdms/shared", "@mdms/db"],
+  "targets": {
+    "build": {
+      "command": "nest build notification-service",
+      "outputs": ["{workspaceRoot}/dist/apps/notification-service"]
+    },
+    "dev": {
+      "continuous": true,
+      "command": "nest start notification-service --watch"
+    },
+    "start": {
+      "continuous": true,
+      "command": "nest start notification-service"
+    }
+  }
+}

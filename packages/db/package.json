@@ -15,6 +15,12 @@
     "clean": "rm -rf dist tsconfig.tsbuildinfo",
     "seed": "tsx --env-file=../../.env src/seed.ts"
   },
+  "nx": {
+    "tags": [
+      "type:lib",
+      "scope:shared"
+    ]
+  },
   "dependencies": {
     "@mdms/shared": "workspace:*",
     "bcrypt": "^6.0.0",

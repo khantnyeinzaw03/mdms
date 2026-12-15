@@ -1,0 +1,22 @@
+{
+  "name": "delivery-tracking-service",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/delivery-tracking-service/src",
+  "tags": ["type:app", "scope:backend", "type:worker"],
+  "implicitDependencies": ["@mdms/shared", "@mdms/db"],
+  "targets": {
+    "build": {
+      "command": "nest build delivery-tracking-service",
+      "outputs": ["{workspaceRoot}/dist/apps/delivery-tracking-service"]
+    },
+    "dev": {
+      "continuous": true,
+      "command": "nest start delivery-tracking-service --watch"
+    },
+    "start": {
+      "continuous": true,
+      "command": "nest start delivery-tracking-service"
+    }
+  }
+}

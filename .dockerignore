@@ -1,0 +1,15 @@
+.git
+.husky
+.nx
+.github
+node_modules
+**/node_modules
+dist
+**/dist
+coverage
+*.log
+*.tsbuildinfo
+**/*.tsbuildinfo
+.env
+.env.*
+.DS_Store

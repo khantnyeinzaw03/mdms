@@ -3,7 +3,9 @@ packages:
   - 'packages/*'
 
 allowBuilds:
+  '@nestjs/core': true
   '@swc/core': true
   bcrypt: true
   es5-ext: true
   esbuild: true
+  nx: true
