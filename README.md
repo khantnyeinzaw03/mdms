@@ -93,10 +93,12 @@ Demo deployment: GitHub Actions builds the backend with Nx, pushes one image to 
 On the EC2 instance (with Docker + Compose plugin, Nginx, and git installed):
 
 ```bash
-sudo git clone https://github.com/khantnyeinzaw03/mdms.git /opt/mdms
+sudo mkdir -p /opt/mdms && sudo chown "$USER":"$USER" /opt/mdms
+git clone https://github.com/khantnyeinzaw03/mdms.git /opt/mdms
 cd /opt/mdms
 cp .env.production.example .env
 # edit .env: set JWT_SECRET and POSTGRES_PASSWORD (update DATABASE_URL to match)
+sudo rm -f /etc/nginx/sites-enabled/default
 sudo cp deploy/nginx/mdms.conf /etc/nginx/conf.d/default.conf
 sudo nginx -t && sudo systemctl reload nginx
 docker login ghcr.io -u <github-user>   # PAT with read:packages
@@ -120,6 +122,8 @@ Push to `main` (or run the **Deploy backend** workflow manually). Actions builds
 
 ### Rollback
 
+Rollback reverts application code only — Drizzle migrations are forward-only and are not rolled back.
+
 Pin the previous SHA in `/opt/mdms/.env`:
 
 ```
@@ -132,6 +136,8 @@ then:
 cd /opt/mdms
 docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d
 ```
+
+Remove (or comment out) the `IMAGE=` line once you are back on a good release — otherwise later deploys keep running the pinned image.
 
 ### Health check from outside
 
