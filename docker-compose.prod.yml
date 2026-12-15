@@ -1,0 +1,60 @@
+x-backend: &backend
+  image: ${IMAGE:-ghcr.io/khantnyeinzaw03/mdms-backend:latest}
+  env_file: .env
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mdms}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mdms}
+      POSTGRES_DB: ${POSTGRES_DB:-mdms}
+    volumes:
+      - mdms_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${POSTGRES_USER:-mdms} -d ${POSTGRES_DB:-mdms}',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    <<: *backend
+    command: ['node_modules/.bin/drizzle-kit', 'migrate']
+    restart: 'no'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api-gateway:
+    <<: *backend
+    command: ['node', 'dist/apps/api-gateway/main.js']
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  ingestion-service:
+    <<: *backend
+    command: ['node', 'dist/apps/ingestion-service/main.js']
+
+  public-tracking-service:
+    <<: *backend
+    command: ['node', 'dist/apps/public-tracking-service/main.js']
+
+  delivery-tracking-service:
+    <<: *backend
+    command: ['node', 'dist/apps/delivery-tracking-service/main.js']
+
+  notification-service:
+    <<: *backend
+    command: ['node', 'dist/apps/notification-service/main.js']
+
+volumes:
+  mdms_pg_data:
