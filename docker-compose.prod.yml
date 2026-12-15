@@ -5,6 +5,7 @@ x-backend: &backend
 
 services:
   postgres:
+    container_name: db
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
@@ -33,6 +34,7 @@ services:
 
   api-gateway:
     <<: *backend
+    container_name: api-gateway
     command: ['node', 'dist/apps/api-gateway/main.js']
     ports:
       - '127.0.0.1:3000:3000'
@@ -41,19 +43,23 @@ services:
         condition: service_healthy
 
   ingestion-service:
+    container_name: ingestion-service
     <<: *backend
     command: ['node', 'dist/apps/ingestion-service/main.js']
 
   public-tracking-service:
     <<: *backend
+    container_name: public-tracking-service
     command: ['node', 'dist/apps/public-tracking-service/main.js']
 
   delivery-tracking-service:
     <<: *backend
+    container_name: delivery-tracking-service
     command: ['node', 'dist/apps/delivery-tracking-service/main.js']
 
   notification-service:
     <<: *backend
+    container_name: notification-service
     command: ['node', 'dist/apps/notification-service/main.js']
 
 volumes:
