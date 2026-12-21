@@ -1,6 +1,6 @@
 # MDMS — Mini Delivery Management System
 
-pnpm monorepo (`pnpm-workspace.yaml`): NestJS services in `apps/*`, shared libraries in `packages/*`, React apps `admin-pwa` and `public-pwa`.
+pnpm monorepo (`pnpm-workspace.yaml`): NestJS services in `apps/*`, shared libraries in `packages/*`, and frontend apps `admin-pwa` (Next.js) and `public-pwa` (Vite + React).
 
 ## Prerequisites
 
@@ -68,6 +68,9 @@ pnpm dev:admin    # http://localhost:5173
 pnpm dev:public   # http://localhost:5174
 ```
 
+`admin-pwa` is a clean Next.js skeleton intended for independent Vercel
+deployment. See [apps/admin-pwa/README.md](./apps/admin-pwa/README.md).
+
 ## Workspace layout
 
 | Path                             | Role                                                 |
@@ -77,7 +80,7 @@ pnpm dev:public   # http://localhost:5174
 | `apps/public-tracking-service`   | TCP — public track lookup                            |
 | `apps/delivery-tracking-service` | TCP — status / barcode tracking                      |
 | `apps/notification-service`      | TCP — SMS/push notifications                         |
-| `apps/admin-pwa`                 | Admin React dashboard                                |
+| `apps/admin-pwa`                 | Next.js admin frontend skeleton                      |
 | `apps/public-pwa`                | Rider + customer PWA shell                           |
 | `packages/shared`                | Shared enums/types/message patterns (`@mdms/shared`) |
 | `packages/db`                    | Drizzle schema + client (`@mdms/db`)                 |

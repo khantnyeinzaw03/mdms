@@ -9,3 +9,4 @@ allowBuilds:
   es5-ext: true
   esbuild: true
   nx: true
+  sharp: false

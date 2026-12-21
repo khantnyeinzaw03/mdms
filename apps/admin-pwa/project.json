@@ -1,0 +1,13 @@
+{
+  "name": "admin-pwa",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/admin-pwa/src",
+  "projectType": "application",
+  "tags": ["type:app", "scope:frontend"],
+  "// targets": "to see all targets run: nx show project admin-pwa --web",
+  "targets": {
+    "build": {
+      "outputs": ["{projectRoot}/.next"]
+    }
+  }
+}
