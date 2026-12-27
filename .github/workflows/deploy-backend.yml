@@ -3,6 +3,10 @@ name: Deploy backend
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'apps/admin-pwa/**'
+      - 'apps/public-pwa/**'
+      - '**.md'
   workflow_dispatch:
 
 permissions:
