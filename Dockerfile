@@ -10,6 +10,7 @@ COPY packages/db/package.json packages/db/package.json
 RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm nx run-many -t build -p tag:scope:backend
+RUN pnpm prune --prod
 
 FROM node:22-alpine AS runtime
 WORKDIR /app
