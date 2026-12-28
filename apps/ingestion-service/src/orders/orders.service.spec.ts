@@ -1,15 +1,6 @@
 import { OrderStatus } from '@mdms/shared';
 import { RpcException } from '@nestjs/microservices';
-
-const mockTransaction = jest.fn();
-
-jest.mock('@mdms/db', () => ({
-  db: {
-    transaction: (...args: unknown[]) => mockTransaction(...args),
-  },
-  orders: Symbol('orders'),
-  statusLogs: Symbol('statusLogs'),
-}));
+import type { Database } from '@mdms/db';
 
 jest.mock('@mdms/shared', () => {
   const actual = jest.requireActual('@mdms/shared');
@@ -23,7 +14,10 @@ import { OrdersService } from './orders.service';
 import { generateTrackingId } from '@mdms/shared';
 
 describe('OrdersService', () => {
-  const service = new OrdersService();
+  const mockTransaction = jest.fn();
+  const service = new OrdersService({
+    transaction: mockTransaction,
+  } as unknown as Database);
 
   const payload = {
     triggeredBy: 'admin-1',

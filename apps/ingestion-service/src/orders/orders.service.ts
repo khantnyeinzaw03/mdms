@@ -1,14 +1,17 @@
 import { Injectable } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
 import {
   OrderStatus,
   generateTrackingId,
   CreateOrderPayload,
 } from '@mdms/shared';
-import { db, orders, statusLogs } from '@mdms/db';
+import { orders, statusLogs, type Database } from '@mdms/db';
 import { RpcException } from '@nestjs/microservices';
 
 @Injectable()
 export class OrdersService {
+  constructor(@InjectDrizzle() private readonly db: Database) {}
+
   async create(createOrderPayload: CreateOrderPayload) {
     const trackingId = generateTrackingId();
     const newOrder: typeof orders.$inferInsert = {
@@ -22,7 +25,7 @@ export class OrdersService {
       packageDetails: createOrderPayload.packageDetails ?? {},
       riderId: createOrderPayload.riderId ?? null,
     };
-    return await db.transaction(async (tx) => {
+    return await this.db.transaction(async (tx) => {
       const order = (await tx.insert(orders).values(newOrder).returning()).at(
         0,
       );

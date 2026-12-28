@@ -12,10 +12,12 @@
     },
     "dev": {
       "continuous": true,
+      "envFile": ".env",
       "command": "nest start public-tracking-service --watch"
     },
     "start": {
       "continuous": true,
+      "envFile": ".env",
       "command": "nest start public-tracking-service"
     }
   }

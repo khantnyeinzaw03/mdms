@@ -43,6 +43,7 @@
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.4",
     "@nestjs/core": "^11.0.1",
+    "@nestjs/drizzle": "^0.0.2",
     "@nestjs/jwt": "^11.0.2",
     "@nestjs/microservices": "^11.1.28",
     "@nestjs/passport": "^11.0.5",
@@ -50,7 +51,6 @@
     "bcrypt": "^6.0.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
-    "dotenv": "^16.4.5",
     "drizzle-orm": "^0.45.2",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
@@ -112,6 +112,10 @@
     ],
     "coverageDirectory": "./coverage",
     "testEnvironment": "node",
+    "transformIgnorePatterns": [
+      "/node_modules/(?!.*@nestjs/drizzle)",
+      "\\.pnp\\.[^\\/]+$"
+    ],
     "roots": [
       "<rootDir>/apps/",
       "<rootDir>/packages/"

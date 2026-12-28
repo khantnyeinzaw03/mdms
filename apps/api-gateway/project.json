@@ -12,14 +12,17 @@
     },
     "dev": {
       "continuous": true,
+      "envFile": ".env",
       "command": "nest start api-gateway --watch"
     },
     "start": {
       "continuous": true,
+      "envFile": ".env",
       "command": "nest start api-gateway"
     },
     "start:debug": {
       "continuous": true,
+      "envFile": ".env",
       "command": "nest start api-gateway --debug --watch"
     },
     "start:prod": {
