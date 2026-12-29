@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { OrdersController } from './orders.controller';
+import { OrdersController } from './orders.rpc.controller';
 import { OrdersService } from './orders.service';
 import { OrdersRepository } from './orders.repository';
 import { StatusLogsRepository } from './status-logs.repository';

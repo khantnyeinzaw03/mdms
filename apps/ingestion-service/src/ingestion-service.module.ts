@@ -3,7 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DrizzleModule } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from '@mdms/db';
-import { IngestionServiceController } from './ingestion-service.controller';
+import { IngestionServiceController } from './ingestion-service.rpc.controller';
 import { OrdersModule } from './orders/orders.module';
 import { RidersModule } from './riders/riders.module';
 
