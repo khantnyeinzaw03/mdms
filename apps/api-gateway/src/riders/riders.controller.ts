@@ -1,16 +1,20 @@
-import { INGESTION_PATTERNS } from '@mdms/shared';
-import { Controller, Get, Inject } from '@nestjs/common';
+import { INGESTION_PATTERNS, Role } from '@mdms/shared';
+import { Controller, Get, Inject, UseGuards } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
-import { firstValueFrom } from 'rxjs';
+import { BaseController } from '@mdms/nest-common';
+import { RolesGuard } from '../auth/roles.guard';
+import { Roles } from '../auth/roles.decorator';
 
 @Controller('riders')
-export class RidersController {
-  constructor(
-    @Inject('INGESTION_SERVICE') private readonly client: ClientProxy,
-  ) {}
+export class RidersController extends BaseController {
+  constructor(@Inject('INGESTION_SERVICE') client: ClientProxy) {
+    super(client);
+  }
 
   @Get()
+  @UseGuards(RolesGuard)
+  @Roles(Role.ADMIN)
   listAll() {
-    return firstValueFrom(this.client.send(INGESTION_PATTERNS.LIST_RIDERS, {}));
+    return this.send(INGESTION_PATTERNS.LIST_RIDERS, {});
   }
 }
