@@ -5,6 +5,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from '@mdms/db';
 import { IngestionServiceController } from './ingestion-service.controller';
 import { OrdersModule } from './orders/orders.module';
+import { RidersModule } from './riders/riders.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { OrdersModule } from './orders/orders.module';
       inject: [ConfigService],
     }),
     OrdersModule,
+    RidersModule,
   ],
   controllers: [IngestionServiceController],
 })

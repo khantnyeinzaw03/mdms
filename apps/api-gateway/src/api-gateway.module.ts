@@ -8,6 +8,7 @@ import { UsersModule } from './users/users.module';
 import { HealthModule } from './health/health.module';
 import { AppClientsModule } from './app-clients/app-clients.module';
 import { OrdersModule } from './orders/orders.module';
+import { RidersModule } from './riders/riders.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { OrdersModule } from './orders/orders.module';
     HealthModule,
     AppClientsModule,
     OrdersModule,
+    RidersModule,
   ],
 })
 export class ApiGatewayModule {}

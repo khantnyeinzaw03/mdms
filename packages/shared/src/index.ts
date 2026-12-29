@@ -13,4 +13,4 @@ export * from './dto/create-order.dto';
 
 // types
 export * from './types';
-export * from './dto/assign-order.dto';
+export * from './dto/assign-rider.dto';

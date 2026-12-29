@@ -1,16 +1,26 @@
 import {
+  AssignRiderDto,
+  AssignOrderPayload,
   CreateOrderDto,
   CreateOrderPayload,
   INGESTION_PATTERNS,
   Role,
 } from '@mdms/shared';
-import { Controller, Post, Body, Inject, UseGuards, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 import { JwtAuthGuard } from '../auth/jwt-auth-guard';
-import type { Request } from 'express';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
+import { CurrentUser } from '../auth/current-user.decorator';
 
 @Controller('orders')
 export class OrdersController {
@@ -23,12 +33,32 @@ export class OrdersController {
   @Roles(Role.ADMIN)
   create(
     @Body() createOrderDto: CreateOrderDto,
-    @Req() req: Request & { user: { id: string; role: Role } },
+    @CurrentUser('id') adminId: string,
   ) {
     return firstValueFrom(
       this.client.send<unknown, CreateOrderPayload>(
         INGESTION_PATTERNS.CREATE_ORDER,
-        { ...createOrderDto, triggeredBy: req.user.id },
+        { ...createOrderDto, triggeredBy: adminId },
+      ),
+    );
+  }
+
+  @Patch('assign/:orderId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  assign(
+    @Param('orderId') orderId: string,
+    @Body() assignRiderDto: AssignRiderDto,
+    @CurrentUser('id') adminId: string,
+  ) {
+    return firstValueFrom(
+      this.client.send<unknown, AssignOrderPayload>(
+        INGESTION_PATTERNS.ASSIGN_ORDER,
+        {
+          orderId,
+          riderId: assignRiderDto.riderId,
+          triggeredBy: adminId,
+        },
       ),
     );
   }
