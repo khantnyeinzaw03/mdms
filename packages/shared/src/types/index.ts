@@ -7,3 +7,9 @@ export type CreateOrderPayload = {
   recipientAddress: string;
   packageDetails?: object;
 };
+
+export type AssignOrderPayload = {
+  triggeredBy: string;
+  orderId: string;
+  riderId: string;
+};

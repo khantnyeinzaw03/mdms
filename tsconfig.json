@@ -21,7 +21,9 @@
       "@mdms/shared": ["./packages/shared/src"],
       "@mdms/shared/*": ["./packages/shared/src/*"],
       "@mdms/db": ["./packages/db/src"],
-      "@mdms/db/*": ["./packages/db/src/*"]
+      "@mdms/db/*": ["./packages/db/src/*"],
+      "@mdms/nest-common": ["./packages/nest-common/src"],
+      "@mdms/nest-common/*": ["./packages/nest-common/src/*"]
     }
   },
   "exclude": ["node_modules", "dist", "apps/admin-pwa", "apps/public-pwa"]

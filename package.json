@@ -8,8 +8,8 @@
   "license": "UNLICENSED",
   "scripts": {
     "build": "nx run api-gateway:build",
-    "build:all": "nx run-many -t build -p tag:scope:backend,@mdms/shared,@mdms/db",
-    "build:packages": "nx run-many -t build -p @mdms/shared,@mdms/db",
+    "build:all": "nx run-many -t build -p tag:scope:backend,@mdms/shared,@mdms/db,@mdms/nest-common",
+    "build:packages": "nx run-many -t build -p @mdms/shared,@mdms/db,@mdms/nest-common",
     "build:frontends": "nx run-many -t build -p admin-pwa,public-pwa",
     "format": "prettier --write \"apps/**/*.{ts,tsx}\" \"packages/**/*.ts\"",
     "dev:api": "nx run api-gateway:dev",
@@ -34,15 +34,17 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "db:seed": "tsx --env-file=.env packages/db/src/seed.ts",
+    "db:seed": "pnpm --filter @mdms/db seed",
     "prepare": "husky"
   },
   "dependencies": {
     "@mdms/db": "workspace:*",
+    "@mdms/nest-common": "workspace:*",
     "@mdms/shared": "workspace:*",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.4",
     "@nestjs/core": "^11.0.1",
+    "@nestjs/drizzle": "^0.0.2",
     "@nestjs/jwt": "^11.0.2",
     "@nestjs/microservices": "^11.1.28",
     "@nestjs/passport": "^11.0.5",
@@ -50,7 +52,6 @@
     "bcrypt": "^6.0.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
-    "dotenv": "^16.4.5",
     "drizzle-kit": "^0.31.10",
     "drizzle-orm": "^0.45.2",
     "helmet": "^9.0.0",
@@ -113,6 +114,10 @@
     ],
     "coverageDirectory": "./coverage",
     "testEnvironment": "node",
+    "transformIgnorePatterns": [
+      "/node_modules/(?!.*@nestjs/drizzle)",
+      "\\.pnp\\.[^\\/]+$"
+    ],
     "roots": [
       "<rootDir>/apps/",
       "<rootDir>/packages/"

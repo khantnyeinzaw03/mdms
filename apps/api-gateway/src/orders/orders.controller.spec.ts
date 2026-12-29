@@ -1,4 +1,5 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { INGESTION_PATTERNS, Role } from '@mdms/shared';
@@ -6,6 +7,8 @@ import { hashSync } from 'bcrypt';
 import { of } from 'rxjs';
 import request = require('supertest');
 import { UsersService } from '../users/users.service';
+import { UsersRepository } from '../users/users.repository';
+import { JwtAuthGuard } from '../auth/jwt-auth-guard';
 import { AuthModule } from '../auth/auth.module';
 import { OrdersController } from './orders.controller';
 
@@ -15,11 +18,12 @@ describe('OrdersController', () => {
   const passwordHash = hashSync('password123', 10);
 
   const mockUsersService = {
-    findOne: jest.fn(),
+    findByEmail: jest.fn(),
   };
 
   const ingestionClient = {
     send: jest.fn(),
+    connect: jest.fn().mockResolvedValue(undefined),
   };
 
   const orderBody = {
@@ -52,10 +56,15 @@ describe('OrdersController', () => {
         AuthModule,
       ],
       controllers: [OrdersController],
-      providers: [{ provide: 'INGESTION_SERVICE', useValue: ingestionClient }],
+      providers: [
+        { provide: 'INGESTION_SERVICE', useValue: ingestionClient },
+        { provide: APP_GUARD, useClass: JwtAuthGuard },
+      ],
     })
       .overrideProvider(UsersService)
       .useValue(mockUsersService)
+      .overrideProvider(UsersRepository)
+      .useValue({ findByEmail: jest.fn() })
       .compile();
 
     app = module.createNestApplication();
@@ -73,7 +82,7 @@ describe('OrdersController', () => {
   });
 
   async function loginAs(email: string, role: Role, id: string) {
-    mockUsersService.findOne.mockResolvedValue({
+    mockUsersService.findByEmail.mockResolvedValue({
       id,
       email,
       passwordHash,

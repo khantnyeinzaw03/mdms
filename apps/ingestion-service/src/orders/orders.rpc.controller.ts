@@ -1,7 +1,11 @@
 import { Controller } from '@nestjs/common';
 import { OrdersService } from './orders.service';
 import { MessagePattern, Payload } from '@nestjs/microservices';
-import { INGESTION_PATTERNS, CreateOrderPayload } from '@mdms/shared';
+import {
+  INGESTION_PATTERNS,
+  AssignOrderPayload,
+  CreateOrderPayload,
+} from '@mdms/shared';
 
 @Controller('orders')
 export class OrdersController {
@@ -9,6 +13,11 @@ export class OrdersController {
 
   @MessagePattern(INGESTION_PATTERNS.CREATE_ORDER)
   async create(@Payload() createOrderPayload: CreateOrderPayload) {
-    return await this.ordersService.create(createOrderPayload);
+    return await this.ordersService.createOrder(createOrderPayload);
+  }
+
+  @MessagePattern(INGESTION_PATTERNS.ASSIGN_ORDER)
+  async assign(@Payload() assignOrderPayload: AssignOrderPayload) {
+    return await this.ordersService.assign(assignOrderPayload);
   }
 }

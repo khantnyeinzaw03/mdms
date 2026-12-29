@@ -7,7 +7,9 @@ import {
   NOTIFICATION_PATTERNS,
   PUBLIC_TRACKING_PATTERNS,
 } from '@mdms/shared';
+import { Public } from '../auth/public.decorator';
 
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(
