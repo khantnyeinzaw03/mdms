@@ -5,6 +5,7 @@ import { Role } from '@mdms/shared';
 import { hashSync } from 'bcrypt';
 import request = require('supertest');
 import { UsersService } from '../users/users.service';
+import { UsersRepository } from '../users/users.repository';
 import { AuthModule } from './auth.module';
 
 describe('AuthController', () => {
@@ -13,7 +14,7 @@ describe('AuthController', () => {
   const passwordHash = hashSync('password123', 10);
 
   const mockUsersService = {
-    findOne: jest.fn(),
+    findByEmail: jest.fn(),
   };
 
   beforeAll(async () => {
@@ -31,6 +32,8 @@ describe('AuthController', () => {
     })
       .overrideProvider(UsersService)
       .useValue(mockUsersService)
+      .overrideProvider(UsersRepository)
+      .useValue({ findByEmail: jest.fn() })
       .compile();
 
     app = module.createNestApplication();
@@ -47,7 +50,7 @@ describe('AuthController', () => {
   });
 
   it('returns access_token on successful login', async () => {
-    mockUsersService.findOne.mockResolvedValue({
+    mockUsersService.findByEmail.mockResolvedValue({
       id: 'user-1',
       email: 'admin@mdms.local',
       passwordHash,
@@ -63,7 +66,7 @@ describe('AuthController', () => {
   });
 
   it('returns 401 when password is incorrect', async () => {
-    mockUsersService.findOne.mockResolvedValue({
+    mockUsersService.findByEmail.mockResolvedValue({
       id: 'user-1',
       email: 'admin@mdms.local',
       passwordHash,
@@ -88,7 +91,7 @@ describe('AuthController', () => {
   });
 
   it('returns 403 on /auth/me when role is not allowed', async () => {
-    mockUsersService.findOne.mockResolvedValue({
+    mockUsersService.findByEmail.mockResolvedValue({
       id: 'user-2',
       email: 'customer@mdms.local',
       passwordHash,

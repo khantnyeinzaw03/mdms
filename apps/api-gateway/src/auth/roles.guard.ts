@@ -1,8 +1,8 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
-import { User } from '../users/users.service';
-import { Role } from '@mdms/shared';
 import { Reflector } from '@nestjs/core';
+import type { Role } from '@mdms/shared';
 import { ROLES_KEY } from './roles.decorator';
+import type { AuthUser } from './auth-user';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
@@ -12,7 +12,7 @@ export class RolesGuard implements CanActivate {
       context.getHandler(),
       context.getClass(),
     ]);
-    const { user } = context.switchToHttp().getRequest<{ user: User }>();
-    return requiredRoles?.some((role) => user.role === role) ?? false;
+    const { user } = context.switchToHttp().getRequest<{ user?: AuthUser }>();
+    return requiredRoles?.some((role) => user?.role === role) ?? false;
   }
 }

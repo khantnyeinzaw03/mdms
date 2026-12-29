@@ -6,6 +6,7 @@ import { hashSync } from 'bcrypt';
 import { of } from 'rxjs';
 import request = require('supertest');
 import { UsersService } from '../users/users.service';
+import { UsersRepository } from '../users/users.repository';
 import { AuthModule } from '../auth/auth.module';
 import { OrdersController } from './orders.controller';
 
@@ -15,7 +16,7 @@ describe('OrdersController', () => {
   const passwordHash = hashSync('password123', 10);
 
   const mockUsersService = {
-    findOne: jest.fn(),
+    findByEmail: jest.fn(),
   };
 
   const ingestionClient = {
@@ -56,6 +57,8 @@ describe('OrdersController', () => {
     })
       .overrideProvider(UsersService)
       .useValue(mockUsersService)
+      .overrideProvider(UsersRepository)
+      .useValue({ findByEmail: jest.fn() })
       .compile();
 
     app = module.createNestApplication();
@@ -73,7 +76,7 @@ describe('OrdersController', () => {
   });
 
   async function loginAs(email: string, role: Role, id: string) {
-    mockUsersService.findOne.mockResolvedValue({
+    mockUsersService.findByEmail.mockResolvedValue({
       id,
       email,
       passwordHash,
