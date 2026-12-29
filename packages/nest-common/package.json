@@ -1,0 +1,35 @@
+{
+  "name": "@mdms/nest-common",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+  },
+  "nx": {
+    "tags": [
+      "type:lib",
+      "scope:shared"
+    ]
+  },
+  "dependencies": {
+    "@mdms/db": "workspace:*"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "^11.0.1",
+    "drizzle-orm": "^0.45.2"
+  },
+  "devDependencies": {
+    "@nestjs/common": "^11.0.1",
+    "drizzle-orm": "^0.45.2",
+    "typescript": "^5.7.3"
+  }
+}

@@ -8,8 +8,8 @@
   "license": "UNLICENSED",
   "scripts": {
     "build": "nx run api-gateway:build",
-    "build:all": "nx run-many -t build -p tag:scope:backend,@mdms/shared,@mdms/db",
-    "build:packages": "nx run-many -t build -p @mdms/shared,@mdms/db",
+    "build:all": "nx run-many -t build -p tag:scope:backend,@mdms/shared,@mdms/db,@mdms/nest-common",
+    "build:packages": "nx run-many -t build -p @mdms/shared,@mdms/db,@mdms/nest-common",
     "build:frontends": "nx run-many -t build -p admin-pwa,public-pwa",
     "format": "prettier --write \"apps/**/*.{ts,tsx}\" \"packages/**/*.ts\"",
     "dev:api": "nx run api-gateway:dev",
@@ -39,6 +39,7 @@
   },
   "dependencies": {
     "@mdms/db": "workspace:*",
+    "@mdms/nest-common": "workspace:*",
     "@mdms/shared": "workspace:*",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.4",
