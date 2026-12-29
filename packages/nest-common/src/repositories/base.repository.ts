@@ -18,10 +18,21 @@ type NewRow<TTable extends PgTable> = InferInsertModel<TTable>;
 export abstract class BaseRepository<
   TTable extends PgTable & { id: PgColumn },
 > {
+  /**
+   * Drizzle's conditional query-builder types cannot accept an unresolved
+   * type parameter (TS2345 on `select().from(TTable)` etc.), so the table is
+   * narrowed to plain `PgTable` exactly once, here, and queries run against
+   * it. Row types are restored on each method's declared return type.
+   * Do not pass `this.table` directly to query builders — use `queryTable`.
+   */
+  private readonly queryTable: PgTable;
+
   constructor(
     protected readonly db: DbExecutor,
     protected readonly table: TTable,
-  ) {}
+  ) {
+    this.queryTable = table;
+  }
 
   /** Prefer the explicit transaction when one is running. */
   protected exec(tx?: DbExecutor): DbExecutor {
@@ -29,9 +40,7 @@ export abstract class BaseRepository<
   }
 
   async findAll(tx?: DbExecutor): Promise<Row<TTable>[]> {
-    const rows = await this.exec(tx)
-      .select()
-      .from(this.table as PgTable);
+    const rows = await this.exec(tx).select().from(this.queryTable);
     return rows as Row<TTable>[];
   }
 
@@ -41,7 +50,7 @@ export abstract class BaseRepository<
   ): Promise<Row<TTable> | undefined> {
     const rows = await this.exec(tx)
       .select()
-      .from(this.table as PgTable)
+      .from(this.queryTable)
       .where(eq(this.table.id, id));
     return (rows as Row<TTable>[]).at(0);
   }
@@ -52,7 +61,7 @@ export abstract class BaseRepository<
   ): Promise<Row<TTable> | undefined> {
     const rows = await this.exec(tx)
       .select()
-      .from(this.table as PgTable)
+      .from(this.queryTable)
       .where(where);
     return (rows as Row<TTable>[]).at(0);
   }
@@ -62,7 +71,7 @@ export abstract class BaseRepository<
     tx?: DbExecutor,
   ): Promise<Row<TTable> | undefined> {
     const rows = await this.exec(tx)
-      .insert(this.table as PgTable)
+      .insert(this.queryTable)
       .values(values as PgInsertValue<PgTable>)
       .returning();
     return (rows as Row<TTable>[]).at(0);
@@ -74,7 +83,7 @@ export abstract class BaseRepository<
     tx?: DbExecutor,
   ): Promise<Row<TTable> | undefined> {
     const rows = await this.exec(tx)
-      .update(this.table as PgTable)
+      .update(this.queryTable)
       .set(values as PgUpdateSetSource<PgTable>)
       .where(eq(this.table.id, id))
       .returning();
@@ -82,6 +91,6 @@ export abstract class BaseRepository<
   }
 
   async deleteById(id: string, tx?: DbExecutor): Promise<void> {
-    await this.exec(tx).delete(this.table).where(eq(this.table.id, id));
+    await this.exec(tx).delete(this.queryTable).where(eq(this.table.id, id));
   }
 }
