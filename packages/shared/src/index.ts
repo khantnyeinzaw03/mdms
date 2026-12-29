@@ -10,7 +10,7 @@ export * from './messaging/patterns';
 
 // dto
 export * from './dto/create-order.dto';
+export * from './dto/assign-rider.dto';
 
 // types
 export * from './types';
-export * from './dto/assign-rider.dto';
