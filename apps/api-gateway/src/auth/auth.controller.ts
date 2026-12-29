@@ -1,10 +1,10 @@
 import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto/login.dto';
-import { JwtAuthGuard } from './jwt-auth-guard';
 import { RolesGuard } from './roles.guard';
 import { Role } from '@mdms/shared';
 import { Roles } from './roles.decorator';
+import { Public } from './public.decorator';
 import { CurrentUser } from './current-user.decorator';
 import type { AuthUser } from './auth-user';
 
@@ -12,13 +12,14 @@ import type { AuthUser } from './auth-user';
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @Public()
   @Post('login')
   async login(@Body() loginDto: LoginDto) {
     return this.authService.login(loginDto.email, loginDto.password);
   }
 
   @Get('me')
-  @UseGuards(JwtAuthGuard, RolesGuard)
+  @UseGuards(RolesGuard)
   @Roles(Role.ADMIN, Role.RIDER)
   me(@CurrentUser() user: AuthUser) {
     return user;

@@ -1,4 +1,5 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Role } from '@mdms/shared';
@@ -6,6 +7,7 @@ import { hashSync } from 'bcrypt';
 import request = require('supertest');
 import { UsersService } from '../users/users.service';
 import { UsersRepository } from '../users/users.repository';
+import { JwtAuthGuard } from './jwt-auth-guard';
 import { AuthModule } from './auth.module';
 
 describe('AuthController', () => {
@@ -29,6 +31,7 @@ describe('AuthController', () => {
         }),
         AuthModule,
       ],
+      providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
     })
       .overrideProvider(UsersService)
       .useValue(mockUsersService)
