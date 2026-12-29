@@ -1,38 +1,29 @@
-import { Body, Delete, Get, Param, Patch, Post } from '@nestjs/common';
-import type { InferInsertModel } from 'drizzle-orm';
-import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
-import { BaseService } from '../services/base.service';
+import { OnApplicationBootstrap } from '@nestjs/common';
+import { ClientProxy } from '@nestjs/microservices';
+import { firstValueFrom } from 'rxjs';
 
-export abstract class BaseController<
-  TTable extends PgTable & { id: PgColumn },
-> {
-  constructor(protected readonly service: BaseService<TTable>) {}
+/**
+ * Base for controllers that proxy HTTP requests to a worker over TCP
+ * (NestJS microservices). Holds the ClientProxy, eagerly connects on
+ * bootstrap, and exposes a one-line `send()` for handlers.
+ */
+export abstract class BaseController implements OnApplicationBootstrap {
+  constructor(protected readonly client: ClientProxy) {}
 
-  @Post()
-  create(@Body() payload: InferInsertModel<TTable>) {
-    return this.service.create(payload);
+  async onApplicationBootstrap() {
+    try {
+      await this.client.connect();
+    } catch {
+      // The worker may not be up yet; send() reconnects on demand.
+    }
   }
 
-  @Get()
-  findAll() {
-    return this.service.findAll();
-  }
-
-  @Get(':id')
-  findById(@Param('id') id: string) {
-    return this.service.findById(id);
-  }
-
-  @Patch(':id')
-  updateById(
-    @Param('id') id: string,
-    @Body() payload: Partial<InferInsertModel<TTable>>,
-  ) {
-    return this.service.updateById(id, payload);
-  }
-
-  @Delete(':id')
-  deleteById(@Param('id') id: string) {
-    return this.service.deleteById(id);
+  protected send<TResponse, TPayload = unknown>(
+    pattern: string,
+    payload: TPayload,
+  ): Promise<TResponse> {
+    return firstValueFrom(
+      this.client.send<TResponse, TPayload>(pattern, payload),
+    );
   }
 }

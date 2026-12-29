@@ -25,11 +25,15 @@
   },
   "peerDependencies": {
     "@nestjs/common": "^11.0.1",
-    "drizzle-orm": "^0.45.2"
+    "@nestjs/microservices": "^11.1.28",
+    "drizzle-orm": "^0.45.2",
+    "rxjs": "^7.8.1"
   },
   "devDependencies": {
     "@nestjs/common": "^11.0.1",
+    "@nestjs/microservices": "^11.1.28",
     "drizzle-orm": "^0.45.2",
+    "rxjs": "^7.8.1",
     "typescript": "^5.7.3"
   }
 }
